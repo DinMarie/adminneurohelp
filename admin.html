@@ -1,0 +1,79 @@
+<!-- admin.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NeuroHelp Admin Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h2>NeuroHelp — Admin Dashboard</h2>
+    <button id="signOutBtn">Sign out</button>
+  </header>
+
+  <main class="container">
+    <section id="content" class="card">
+      <h3>Welcome, <span id="adminEmail"></span></h3>
+      <p id="status">Loading admin data...</p>
+
+      <!-- Example stats area -->
+      <div id="stats">
+        <p>Total users: <span id="totalUsers">—</span></p>
+        <p>Journal entries: <span id="totalJournals">—</span></p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { auth, db } from './firebase.js';
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+    const adminEmailEl = document.getElementById('adminEmail');
+    const statusEl = document.getElementById('status');
+    const signOutBtn = document.getElementById('signOutBtn');
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        // not signed in -> go to login
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // check admins collection
+      try {
+        const q = await getDocs(collection(db, 'admins'));
+        const isAdmin = q.docs.some(doc => doc.data().email === user.email);
+        if (!isAdmin) {
+          // not admin
+          alert('You are not an admin.');
+          await signOut(auth);
+          window.location.href = 'index.html';
+          return;
+        }
+
+        adminEmailEl.textContent = user.email;
+        statusEl.textContent = 'You are an admin.';
+
+        // Example: fetch some counts (users, journals)
+        // (You must have 'users' and 'journals' collections populated)
+        const usersSnap = await getDocs(collection(db, 'users'));
+        const journalsSnap = await getDocs(collection(db, 'journals'));
+        document.getElementById('totalUsers').textContent = usersSnap.size;
+        document.getElementById('totalJournals').textContent = journalsSnap.size;
+
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Error loading admin data.';
+      }
+    });
+
+    signOutBtn.addEventListener('click', async () => {
+      await signOut(auth);
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>
