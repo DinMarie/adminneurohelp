@@ -4,76 +4,102 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NeuroHelp Admin Dashboard</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>NeuroHelp — Admin Dashboard</title>
+  <link rel="stylesheet" href="admin.css" />
 </head>
 <body>
-  <header class="topbar">
-    <h2>NeuroHelp — Admin Dashboard</h2>
-    <button id="signOutBtn">Sign out</button>
-  </header>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">🧠</div>
+      <div class="brand-text">Neurohelp</div>
+    </div>
 
-  <main class="container">
-    <section id="content" class="card">
-      <h3>Welcome, <span id="adminEmail"></span></h3>
-      <p id="status">Loading admin data...</p>
+    <nav class="nav">
+      <a class="nav-item active"><span class="icon">🏠</span> Dashboard</a>
+      <a class="nav-item" href="user_management.html"><span class="icon">👥</span> User Management</a>
+      <a class="nav-item" href="#"><span class="icon">📝</span> Journal Entry</a>
+      <a class="nav-item" href="#"><span class="icon">📊</span> Mood Reports</a>
+      <a class="nav-item" href="#"><span class="icon">💬</span> Feedback</a>
+      <a class="nav-item" href="#"><span class="icon">📚</span> Content</a>
+      <a class="nav-item" href="#"><span class="icon">🔔</span> Notifications</a>
+      <a class="nav-item" href="#"><span class="icon">⚙️</span> Settings</a>
+      <a class="nav-item" href="#"><span class="icon">🧾</span> System Logs</a>
+    </nav>
 
-      <!-- Example stats area -->
-      <div id="stats">
-        <p>Total users: <span id="totalUsers">—</span></p>
-        <p>Journal entries: <span id="totalJournals">—</span></p>
+    <div class="account">
+      <div class="avatar">👤</div>
+      <div class="acc-text">
+        <div id="adminEmail" class="acc-email">admin@neurohelp.com</div>
+        <button id="signOutBtn" class="btn-signout">Sign out</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <h1>Dashboard Overview</h1>
+      <div class="others">
+        <button id="othersBtn" class="others-btn">OTHERS ▾</button>
+        <div id="othersMenu" class="others-menu hidden">
+          <a href="user_management.html">Manage Users</a>
+          <a href="#">View Feedback</a>
+          <a href="#">System Logs</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="dashboard-card">
+      <!-- top three boxes -->
+      <div class="grid-row">
+        <div class="card-box">
+          <div class="box-title">Total Users</div>
+          <div class="box-value" id="totalUsers">—</div>
+        </div>
+        <div class="card-box">
+          <div class="box-title">Active Users</div>
+          <div class="box-value" id="activeUsers">—</div>
+        </div>
+        <div class="card-box">
+          <div class="box-title">Numbers of Journal Entries</div>
+          <div class="box-value" id="totalJournals">—</div>
+        </div>
+      </div>
+
+      <!-- lower three boxes -->
+      <div class="grid-row">
+        <div class="card-box tall">
+          <div class="box-title">Mood Trends Overview</div>
+          <div class="box-body" id="moodTrends">
+            <canvas id="moodChart" width="400" height="160"></canvas>
+            <div class="small-note" id="moodNote">Loading...</div>
+          </div>
+        </div>
+
+        <div class="card-box tall">
+          <div class="box-title">Reports Submitted</div>
+          <div class="box-body" id="reportsSubmitted">
+            <ul id="reportsList" class="reports-list">
+              <li>Loading...</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card-box tall">
+          <div class="box-title">Pending AI</div>
+          <div class="box-body" id="pendingAI">
+            <ul id="pendingList" class="reports-list">
+              <li>Loading...</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
+
+    <footer class="footer">
+      <small>NeuroHelp Admin • Firebase-connected demo</small>
+    </footer>
   </main>
 
-  <script type="module">
-    import { auth, db } from './firebase.js';
-    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
-    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-
-    const adminEmailEl = document.getElementById('adminEmail');
-    const statusEl = document.getElementById('status');
-    const signOutBtn = document.getElementById('signOutBtn');
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        // not signed in -> go to login
-        window.location.href = 'index.html';
-        return;
-      }
-
-      // check admins collection
-      try {
-        const q = await getDocs(collection(db, 'admins'));
-        const isAdmin = q.docs.some(doc => doc.data().email === user.email);
-        if (!isAdmin) {
-          // not admin
-          alert('You are not an admin.');
-          await signOut(auth);
-          window.location.href = 'index.html';
-          return;
-        }
-
-        adminEmailEl.textContent = user.email;
-        statusEl.textContent = 'You are an admin.';
-
-        // Example: fetch some counts (users, journals)
-        // (You must have 'users' and 'journals' collections populated)
-        const usersSnap = await getDocs(collection(db, 'users'));
-        const journalsSnap = await getDocs(collection(db, 'journals'));
-        document.getElementById('totalUsers').textContent = usersSnap.size;
-        document.getElementById('totalJournals').textContent = journalsSnap.size;
-
-      } catch (err) {
-        console.error(err);
-        statusEl.textContent = 'Error loading admin data.';
-      }
-    });
-
-    signOutBtn.addEventListener('click', async () => {
-      await signOut(auth);
-      window.location.href = 'index.html';
-    });
-  </script>
+  <script type="module" src="admin.js"></script>
 </body>
 </html>

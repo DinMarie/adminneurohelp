@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroHelp - User Management</title>
+  <link rel="stylesheet" href="user_management.css">
+  
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">🧠</div>
+        <div class="brand-text">NeuroHelp</div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" href="admin.html"><span class="icon">🏠</span> Dashboard</a>
+        <a class="nav-item active" href="user_management.html"><span class="icon">👥</span> User Management</a>
+        <a class="nav-item" href="#"><span class="icon">📝</span> Journal Entry</a>
+        <a class="nav-item" href="#"><span class="icon">📊</span> Mood Reports</a>
+        <a class="nav-item" href="#"><span class="icon">💬</span> Feedback</a>
+        <a class="nav-item" hre f="#"><span class="icon">📚</span> Content</a>
+        <a class="nav-item" href="#"><span class="icon">🔔</span> Notifications</a>
+        <a class="nav-item" href="#"><span class="icon">⚙️</span> Settings</a>
+        <a class="nav-item" href="#"><span class="icon">🧾</span> System Logs</a>
+      </nav>
+
+    <div class="account">
+      <div class="avatar">👤</div>
+      <div class="acc-text">
+        <div id="adminEmail" class="acc-email">admin@neurohelp.com</div>
+        <button id="signOutBtn" class="btn-signout">Sign out</button>
+      </div>
+    </div>
+</aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <h2>User Management</h2>
+
+      <div class="top-bar">
+        <input type="text" id="search" placeholder="Search user...">
+        <select id="statusFilter">
+          <option value="all">All</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="user-list">
+        <div class="user-header">
+          <div>Email</div>
+          <div>User ID</div>
+          <div>Status</div>
+          <div>Last Login</div>
+        </div>
+        <div id="usersContainer"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <small>NeuroHelp Admin • Firebase-connected demo</small>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="firebase.js"></script>
+  <script src="user_management.js"></script>
+</body>
+</html>

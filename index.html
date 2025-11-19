@@ -1,35 +1,57 @@
-<!-- index.html -->
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>NeuroHelp Admin Login</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
-  <main class="container">
-    <div class="card">
-      <h1>NeuroHelp — Admin Login</h1>
 
-      <form id="loginForm">
-        <label for="email">Email</label>
-        <input id="email" type="email" required placeholder="email" />
+  <div class="login-wrapper">
 
-        <label for="password">Password</label>
-        <input id="password" type="password" required placeholder="password" />
-
-        <button type="submit">Sign in</button>
-      </form>
-
-      <div id="message" class="message"></div>
+    <!-- LEFT SIDE (Logo + Text) -->
+    <div class="left-panel">
+      <img src="logo.png" class="app-logo" alt="NeuroHelp Logo" />
+      <h1 class="brand-title">NEUROHELP</h1>
+      <p class="brand-subtitle">Your mental health is a priority</p>
     </div>
-  </main>
 
+    <!-- RIGHT SIDE (Login Box) -->
+    <div class="right-panel">
+      <div class="login-card">
+
+        <h2 class="welcome-title">Welcome Admin</h2>
+
+        <form id="loginForm">
+
+          <div class="input-group">
+            <label>Email:</label>
+            <input type="email" id="email" required />
+          </div>
+
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" required />
+          </div>
+
+          <button type="submit" class="login-btn">Login</button>
+        </form>
+
+        <div id="message" class="message"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FIREBASE SCRIPT -->
   <script type="module">
     import { auth, db } from './firebase.js';
-    import { signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
-    import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+    import { signInWithEmailAndPassword, onAuthStateChanged } 
+      from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+    import { collection, query, where, getDocs } 
+      from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 
     const loginForm = document.getElementById('loginForm');
     const message = document.getElementById('message');
@@ -39,40 +61,35 @@
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
 
-      // Sign in
       try {
         const userCred = await signInWithEmailAndPassword(auth, email, password);
         const user = userCred.user;
 
-        // Check admins collection for this email
         const adminsRef = collection(db, 'admins');
         const q = query(adminsRef, where('email', '==', user.email));
         const snapshot = await getDocs(q);
 
         if (!snapshot.empty) {
-          // User is admin -> redirect to admin dashboard
-          message.textContent = 'Login successful — redirecting to admin dashboard...';
+          message.textContent = 'Login successful — redirecting...';
           setTimeout(() => window.location.href = 'admin.html', 800);
         } else {
-          // Not an admin
-          message.textContent = 'You are authenticated but not an admin. Contact the system owner.';
-          // Optionally sign the user out:
+          message.textContent = 'Authenticated, but NOT an admin.';
           auth.signOut();
         }
+
       } catch (err) {
-        console.error(err);
         message.textContent = 'Error: ' + err.message;
       }
     });
 
-    // If already signed in, redirect if admin
     onAuthStateChanged(auth, async (user) => {
       if (!user) return;
-      // check admin
+
       try {
         const adminsRef = collection(db, 'admins');
         const q = query(adminsRef, where('email', '==', user.email));
         const snapshot = await getDocs(q);
+
         if (!snapshot.empty) {
           window.location.href = 'admin.html';
         }
@@ -81,5 +98,6 @@
       }
     });
   </script>
+
 </body>
 </html>
